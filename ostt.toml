@@ -27,6 +27,75 @@ response_format = "json"
 device = "default"
 output_format = "pcm_s16le -ar 16000"
 
+[process.agents.llm]
+name = "llm"
+command = ["/home/jviksaas/.local/bin/llm", "-m", "{model}"]
+
+[process.actions.sv]
+name = "Oversett til svensk (slang)"
+description = "Oversetter norsk tale (inkl. slang) til naturlig svensk"
+type = "ai"
+tool = "llm"
+# model = "openrouter/google/gemma-4-26b-a4b-it:free"
+# model = "openrouter/openrouter/free"
+# model = "openrouter/nvidia/nemotron-3.5-lightning:free"
+model = "openrouter/google/gemini-2.5-flash-lite"
+
+timeout_secs = 30
+inputs = [
+  { role = "system", content = "Oversett teksten fra muntlig norsk til naturlig, idiomatisk svensk med samme tone og slangnivå (bruk ekte svensk slang der det passer). Svar KUN med den svenske teksten, ingen forklaringer eller anførselstegn." },
+  { role = "user", source = "transcription" },
+]
+
+
+# 1. Rydd opp talegjenkjenning (fjerner fyllord og gjør setninger skarpe)
+[process.actions.rydd]
+name = "Rydd opp norsk"
+type = "ai"
+tool = "llm"
+model = "openrouter/google/gemini-2.5-flash-lite"
+timeout_secs = 30
+inputs = [
+  { role = "system", content = "Rydd opp diktert norsk tekst: fjern fyllord (eh, liksom, asså, på en måte), rett tegnsetting og små talefeil, og gjør den lettlest – men behold min egen tone og mening. Svar KUN med den ryddede teksten." },
+  { role = "user", source = "transcription" },
+]
+
+# 2. Gjør om muntlige tanker til ferdig e-post
+[process.actions.epost]
+name = "Skriv e-post"
+type = "ai"
+tool = "llm"
+model = "openrouter/google/gemini-2.5-flash-lite"
+timeout_secs = 30
+inputs = [
+  { role = "system", content = "Gjør om notatet til en klar, høflig og kortfattet norsk e-post (uten overdrevent stivt språk). Ta med en naturlig hilsen og avslutning. Svar KUN med selve e-posten." },
+  { role = "user", source = "transcription" },
+]
+
+# 3. Gjør om til punktliste (fint til notater og oppgaver)
+[process.actions.punkt]
+name = "Punktliste"
+type = "ai"
+tool = "llm"
+model = "openrouter/google/gemini-2.5-flash-lite"
+timeout_secs = 30
+inputs = [
+  { role = "system", content = "Gjør om teksten til en ryddig, kortfattet punktliste med '- ' på norsk. Svar KUN med punktlisten." },
+  { role = "user", source = "transcription" },
+]
+
+# 4. Naturlig engelsk
+[process.actions.en]
+name = "Oversett til engelsk"
+type = "ai"
+tool = "llm"
+model = "openrouter/google/gemini-2.5-flash-lite"
+timeout_secs = 30
+inputs = [
+  { role = "system", content = "Translate the spoken Norwegian text into natural, idiomatic English keeping the same tone. Reply ONLY with the English text." },
+  { role = "user", source = "transcription" },
+]
+
 
 [text.replace]
 "Knif" = "KNIF"
