@@ -1,0 +1,43 @@
+[transcription]
+# provider = "http"
+# model = "nb-whisper"
+# provider = "command"
+# model = "tinyasr-no"
+provider = "parakeet"
+model = "pianissimo-no"
+
+[command.tinyasr-no]
+display_name = "TinyASR (Norsk bokmål)"
+command = "/home/jviksaas/.local/bin/ostt-tinyasr-no.sh {audio_path}"
+output_format = "pcm_s16le -ar 16000"
+timeout_secs = 60
+
+[http.nb-whisper]
+display_name = "NB-Whisper Large (Server)"
+endpoint = "http://192.168.1.200:8000/v1/audio/transcriptions"
+output_format = "pcm_s16le -ar 16000"
+timeout_secs = 60
+
+[http.nb-whisper.params]
+model = "Necklace/faster-nb-whisper-large"
+language = "no"
+response_format = "json"
+
+[audio]
+device = "default"
+output_format = "pcm_s16le -ar 16000"
+
+
+[text.replace]
+"Knif" = "KNIF"
+"git" = "Git"
+"Github" = "GitHub"
+"Westterm" = "WezTerm"
+"Westherm" = "WezTerm"
+"Vox Type" = "Voxtype"
+"pianismo" = "Pianissimo"
+"pianessimo" = "Pianissimo"
+"pianissimo" = "Pianissimo"
+"tiny ASR" = "TinyASR"
+# "Kniffsikkerhet" = "Knif sikkerhet"
+"whisper" = "Whisper"

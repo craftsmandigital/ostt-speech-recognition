@@ -1,0 +1,14 @@
+[Unit]
+Description=OSTT local transcription model daemon
+After=default.target
+
+[Service]
+Type=simple
+ExecStart="/usr/bin/ostt" daemon run
+Restart=on-failure
+RestartSec=5
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=default.target
