@@ -31,15 +31,31 @@ output_format = "pcm_s16le -ar 16000"
 name = "llm"
 command = ["/home/jviksaas/.local/bin/llm", "-m", "{model}"]
 
+
+[process.actions.kontekst]
+name = "Kontekst (CopyQ)"
+description = "Bruker de siste N utklippene fra CopyQ som kontekst til det du sier"
+type = "ai"
+tool = "llm"
+# model = "openrouter/anthropic/claude-haiku-5.5"
+model = "openrouter/google/gemma-4-31b-it"
+timeout_secs = 30
+inputs = [
+  { role = "system", content = "Du mottar ett eller flere utklipp fra brukerens utklippstavle i <utklipp nr=\"1\" pos=\"nyest\"> osv. (lavest nr er nyest), pluss en muntlig instruksjon. Utfør instruksjonen basert på utklippene (f.eks. skrive om, svare, oversette, flette sammen eller sammenligne). Svar KUN med den ferdige teksten som skal limes inn – ingen forklaringer, XML-tagger eller anførselstegn." },
+  { role = "user", file = "/run/user/1000/ostt-context.txt" },
+  { role = "user", content = "Min muntlige instruksjon:" },
+  { role = "user", source = "transcription" },
+]
+
 [process.actions.sv]
 name = "Oversett til svensk (slang)"
 description = "Oversetter norsk tale (inkl. slang) til naturlig svensk"
 type = "ai"
 tool = "llm"
-# model = "openrouter/google/gemma-4-26b-a4b-it:free"
+model = "openrouter/google/gemma-4-26b-a4b-it"
 # model = "openrouter/openrouter/free"
 # model = "openrouter/nvidia/nemotron-3.5-lightning:free"
-model = "openrouter/google/gemini-2.5-flash-lite"
+# model = "openrouter/google/gemini-2.5-flash-lite"
 
 timeout_secs = 30
 inputs = [
@@ -53,7 +69,8 @@ inputs = [
 name = "Rydd opp norsk"
 type = "ai"
 tool = "llm"
-model = "openrouter/google/gemini-2.5-flash-lite"
+# model = "openrouter/google/gemini-2.5-flash-lite"
+model = "openrouter/google/gemma-4-31b-it"
 timeout_secs = 30
 inputs = [
   { role = "system", content = "Rydd opp diktert norsk tekst: fjern fyllord (eh, liksom, asså, på en måte), rett tegnsetting og små talefeil, og gjør den lettlest – men behold min egen tone og mening. Svar KUN med den ryddede teksten." },
@@ -65,7 +82,8 @@ inputs = [
 name = "Skriv e-post"
 type = "ai"
 tool = "llm"
-model = "openrouter/google/gemini-2.5-flash-lite"
+# model = "openrouter/google/gemini-2.5-flash-lite"
+model = "openrouter/google/gemma-4-31b-it"
 timeout_secs = 30
 inputs = [
   { role = "system", content = "Gjør om notatet til en klar, høflig og kortfattet norsk e-post (uten overdrevent stivt språk). Ta med en naturlig hilsen og avslutning. Svar KUN med selve e-posten." },
@@ -77,7 +95,8 @@ inputs = [
 name = "Punktliste"
 type = "ai"
 tool = "llm"
-model = "openrouter/google/gemini-2.5-flash-lite"
+# model = "openrouter/google/gemini-2.5-flash-lite"
+model = "openrouter/google/gemma-4-31b-it"
 timeout_secs = 30
 inputs = [
   { role = "system", content = "Gjør om teksten til en ryddig, kortfattet punktliste med '- ' på norsk. Svar KUN med punktlisten." },
@@ -89,7 +108,8 @@ inputs = [
 name = "Oversett til engelsk"
 type = "ai"
 tool = "llm"
-model = "openrouter/google/gemini-2.5-flash-lite"
+# model = "openrouter/google/gemini-2.5-flash-lite"
+model = "openrouter/google/gemma-4-26b-a4b-it"
 timeout_secs = 30
 inputs = [
   { role = "system", content = "Translate the spoken Norwegian text into natural, idiomatic English keeping the same tone. Reply ONLY with the English text." },
